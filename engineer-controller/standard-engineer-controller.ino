@@ -302,7 +302,7 @@ static void scanSetPoints() {
   }
 }
 
-static void updateRoboticArmAngles(int16_t one, int16_t two, int16_t three, int16_t four, int16_t five, int16_t six){
+static void updateRoboticArmAngles(InputSnapshot& s,int16_t one, int16_t two, int16_t three, int16_t four, int16_t five, int16_t six){
   s.robo_arm1=one;
   s.robo_arm2=two;
   s.robo_arm3=three;
@@ -333,12 +333,12 @@ static void buildPayloadAndSnapshot(InputSnapshot& s) {
   s.adcDelta[3] = (int32_t)s.adcRaw[3] - zeroCounts[3];
 
   //OJ:im adding this to get potValues for joints, and converting those raw ADC values to voltages.
-  s.robo_arm1=ads3.readADC_SingleEnded(RB1)
-  s.robo_arm2=ads3.readADC_SingleEnded(RB2)
-  s.robo_arm3=ads2.readADC_SingleEnded(RB3)
-  s.robo_arm4=ads2.readADC_SingleEnded(RB4)
-  s.robo_arm5=ads2.readADC_SingleEnded(RB5)
-  s.robo_arm6=ads2.readADC_SingleEnded(RB6)
+  s.robo_arm1=ads3.readADC_SingleEnded(RB1);
+  s.robo_arm2=ads3.readADC_SingleEnded(RB2);
+  s.robo_arm3=ads2.readADC_SingleEnded(RB3);
+  s.robo_arm4=ads2.readADC_SingleEnded(RB4);
+  s.robo_arm5=ads2.readADC_SingleEnded(RB5);
+  s.robo_arm6=ads2.readADC_SingleEnded(RB6);
   
   //OJ:this function gets the correct setpoint
   scanSetPoints();
@@ -346,51 +346,51 @@ static void buildPayloadAndSnapshot(InputSnapshot& s) {
 
   //OJ: choosing angles based on setpoint, if setpoint is 0 then follow custom controller potentiometer values
   
-  switch (setPoint){
+  switch (s.setPoint){
     case 1:                          //OJ: updating robotic arm angles if setpoint is 1
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 0, 10, 20, 30, 40, 50);
       break;
     case 2:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 10, 20, 30, 40, 50, 60);
       break;
     case 3:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 20, 30, 40, 50, 60, 70);
       break;
     case 4:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 30, 40, 50, 60, 70, 80);
       break;
     case 5:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 40, 50, 60, 70, 80, 90);
       break;
     case 6:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 0, 0, 10, 20, 30, 40);
       break;
     case 7:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 10, 10, 20, 30, 40, 50);
       break;
     case 8:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 20, 20, 30, 40, 50, 60);
       break;
     case 9:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 30, 30, 40, 50, 60, 70);
       break;
     case 10:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 40, 40, 50, 60, 70, 80);
       break;
     case 11:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 50, 50, 60, 70, 80, 90);
       break;
     case 12:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 0, 20, 40, 60, 80, 90);
       break;
     case 13:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 10, 30, 50, 70, 90, 80);
       break;
     case 14:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 20, 40, 60, 80, 70, 50);
       break;
     case 15:
-      updateRoboticArmAngles(,,,,,);
+      updateRoboticArmAngles(s, 30, 50, 70, 90, 60, 40);
       break;
     default:   //if setpoint is 0, do nothing to the angles
       break; 
@@ -492,9 +492,10 @@ static void debugPrintInputs(const InputSnapshot& s) {
   );
 
   Serial.printf(
-    "Stick: j1(%d,%d) j2(%d,%d) RoboticArm1(%d) RoboticArm2(%d) RoboticArm3(%d) RoboticArm4(%d) RoboticArm5(%d) RoboticArm6(%d)  setPoint[%d]  sw(up=%d dn=%d -> sw1=%d sw2=%d) sw2(up=%d dn=%d -> sw3=%d sw4=%d) gripper=(%d)\n",
-    (int)s.joyMapped[0], (int)s.joyMapped[1],(int)s.joyMapped[2], (int)s.joyMapped[3], s.robo_arm1, s.robo_arm2, s.robo_arm3, s.robo_arm4,s.robo_arm5, s.robo_arm6,
-     s.setPoint ,s.swUp ? 1 : 0, s.swDown ? 1 : 0, s.sw1 ? 1 : 0, s.sw2 ? 1 : 0, s.sw2Up ? 1 : 0, s.sw2Down ? 1 : 0, s.sw3 ? 1 : 0, s.sw4 ? 1 : 0, s.gripper ? 1 : 0
+    "Stick: j1(%d,%d) j2(%d,%d) j3(%d,%d) j4(%d,%d) Gripper(%d) RegularSpin(%d) SinusoidalSpin(%d) BoostMode(%d) btn4(%d) sw(up=%d dn=%d -> sw1=%d sw2=%d) RoboticArm1(%d) RoboticArm2(%d) RoboticArm3(%d) RoboticArm4(%d) RoboticArm5(%d) RoboticArm6(%d) \n",
+    (int)s.joyMapped[0], (int)s.joyMapped[1],(int)s.joyMapped[2], (int)s.joyMapped[3], (int)s.gripper, s.regSpin ? 1 : 0, s.sinSpin ? 1 : 0, s.boostMode ? 1 : 0,s.btn4 ? 1 : 0,s.swUp ? 1 : 0, s.swDown ? 1 : 0, s.sw1 ? 1 : 0, s.sw2 ? 1 : 0, 
+    (int)s.robo_arm1, (int)s.robo_arm2, (int)s.robo_arm3, (int)s.robo_arm4, (int)s.robo_arm5, (int)s.robo_arm6
+     
   );
 }
 
